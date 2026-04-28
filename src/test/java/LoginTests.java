@@ -1,4 +1,5 @@
 import io.qameta.allure.junit4.DisplayName;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -16,7 +17,10 @@ public class LoginTests extends BaseTest {
     @Test
     @DisplayName("Успешная авторизация")
     public void loginSuccess() {
-        createUserApi.createUser(user);
+        accessToken = createUserApi.createUser(user)
+                .then()
+                .extract()
+                .path("accessToken");
 
         loginApi.login(user)
                 .then()

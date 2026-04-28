@@ -22,15 +22,18 @@ public class OrderTests extends BaseTest {
         ingredientsApi = new IngredientsApi();
     }
 
+    private void loginAndSaveToken() {
+        accessToken = loginApi.login(user)
+                .then()
+                .extract()
+                .path("accessToken");
+    }
+
     @Test
     @DisplayName("Оформление заказа с авторизацией и ингредиентами")
     public void orderFromAuthorizedUser() {
         createUserApi.createUser(user);
-        Response loginResponse = loginApi.login(user);
-        String token = loginResponse
-                .then()
-                .extract()
-                .path("accessToken");
+        loginAndSaveToken();
 
         Response response = ingredientsApi.getIngredients();
 
@@ -41,7 +44,7 @@ public class OrderTests extends BaseTest {
         String id2 = (String) data.get(1).get("_id");
 
         order = new Order(List.of(id1, id2));
-        orderApi.makeOrder(order, token)
+        orderApi.makeOrder(order, accessToken)
                 .then()
                 .statusCode(200)
                 .body("success", equalTo(true))
@@ -69,13 +72,9 @@ public class OrderTests extends BaseTest {
     @DisplayName("Оформление заказа с авторизацией без ингредиентов")
     public void orderWithoutIngredients() {
         createUserApi.createUser(user);
-        Response loginResponse = loginApi.login(user);
-        String token = loginResponse
-                .then()
-                .extract()
-                .path("accessToken");
+        loginAndSaveToken();
         order = new Order(List.of());
-        orderApi.makeOrder(order, token)
+        orderApi.makeOrder(order, accessToken)
                 .then()
                 .statusCode(400)
                 .body("success", equalTo(false))
@@ -86,13 +85,9 @@ public class OrderTests extends BaseTest {
     @DisplayName("Оформление заказа с неверным хэшем ингредиентов")
     public void orderWithInvalidIngredient() {
         createUserApi.createUser(user);
-        Response loginResponse = loginApi.login(user);
-        String token = loginResponse
-                .then()
-                .extract()
-                .path("accessToken");
+        loginAndSaveToken();
         order = new Order(List.of("cat", "hello"));
-        orderApi.makeOrder(order, token)
+        orderApi.makeOrder(order, accessToken)
                 .then()
                 .statusCode(500);
     }
