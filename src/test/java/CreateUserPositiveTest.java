@@ -1,7 +1,7 @@
 import io.qameta.allure.junit4.DisplayName;
-import org.junit.After;
 import org.junit.Test;
 
+import static org.apache.http.HttpStatus.SC_OK;
 import static org.hamcrest.CoreMatchers.equalTo;
 
 public class CreateUserPositiveTest extends BaseTest {
@@ -10,7 +10,7 @@ public class CreateUserPositiveTest extends BaseTest {
     public void createUserSuccess() {
         accessToken = createUserApi.createUser(user)
                 .then()
-                .statusCode(200)
+                .statusCode(SC_OK)
                 .body("success", equalTo(true))
                 .extract()
                 .path("accessToken");

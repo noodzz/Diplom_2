@@ -1,8 +1,9 @@
 import io.qameta.allure.junit4.DisplayName;
-import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import static org.apache.http.HttpStatus.SC_OK;
+import static org.apache.http.HttpStatus.SC_UNAUTHORIZED;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.CoreMatchers.notNullValue;
 
@@ -12,19 +13,18 @@ public class LoginTests extends BaseTest {
     @Before
     public void setUp() {
         loginApi = new LoginApi();
+        accessToken = createUserApi.createUser(user)
+                .then()
+                .extract()
+                .path("accessToken");
     }
 
     @Test
     @DisplayName("Успешная авторизация")
     public void loginSuccess() {
-        accessToken = createUserApi.createUser(user)
-                .then()
-                .extract()
-                .path("accessToken");
-
         loginApi.login(user)
                 .then()
-                .statusCode(200)
+                .statusCode(SC_OK)
                 .body("success", equalTo(true))
                 .body("accessToken", notNullValue())
                 .body("refreshToken", notNullValue())
@@ -33,13 +33,25 @@ public class LoginTests extends BaseTest {
     }
 
     @Test
-    @DisplayName("Ошибка при неверном логине или пароле")
-    public void loginWrongCredentials() {
-        User unregisteredUser = UserGenerator.getRandomUser();
+    @DisplayName("Ошибка при неверном логине")
+    public void loginWrongEmail() {
+        User wrongEmailUser = new User("wrong@yandex.ru", user.getPassword(), user.getName());
 
-        loginApi.login(unregisteredUser)
+        loginApi.login(wrongEmailUser)
                 .then()
-                .statusCode(401)
+                .statusCode(SC_UNAUTHORIZED)
+                .body("success", equalTo(false))
+                .body("message", equalTo("email or password are incorrect"));
+    }
+
+    @Test
+    @DisplayName("Ошибка при неверном пароле")
+    public void loginWrongPassword() {
+        User wrongPasswordUser = new User(user.getEmail(), "wrongPassword", user.getName());
+
+        loginApi.login(wrongPasswordUser)
+                .then()
+                .statusCode(SC_UNAUTHORIZED)
                 .body("success", equalTo(false))
                 .body("message", equalTo("email or password are incorrect"));
     }

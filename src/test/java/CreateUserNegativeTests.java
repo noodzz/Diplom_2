@@ -6,6 +6,7 @@ import org.junit.runners.Parameterized;
 
 import java.util.UUID;
 
+import static org.apache.http.HttpStatus.SC_FORBIDDEN;
 import static org.hamcrest.CoreMatchers.equalTo;
 
 @RunWith(Parameterized.class)
@@ -42,7 +43,7 @@ public class CreateUserNegativeTests extends BaseTest {
     public void createUserWithoutRequiredFields() {
         createUserApi.createUser(user)
                 .then()
-                .statusCode(403)
+                .statusCode(SC_FORBIDDEN)
                 .body("success", equalTo(false))
                 .body("message", equalTo("Email, password and name are required fields"));
     }

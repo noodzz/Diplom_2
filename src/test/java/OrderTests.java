@@ -6,6 +6,7 @@ import org.junit.Test;
 import java.util.List;
 import java.util.Map;
 
+import static org.apache.http.HttpStatus.*;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.CoreMatchers.notNullValue;
 
@@ -46,7 +47,7 @@ public class OrderTests extends BaseTest {
         order = new Order(List.of(id1, id2));
         orderApi.makeOrder(order, accessToken)
                 .then()
-                .statusCode(200)
+                .statusCode(SC_OK)
                 .body("success", equalTo(true))
                 .body("name", notNullValue())
                 .body("order.number", notNullValue());
@@ -76,7 +77,7 @@ public class OrderTests extends BaseTest {
         order = new Order(List.of());
         orderApi.makeOrder(order, accessToken)
                 .then()
-                .statusCode(400)
+                .statusCode(SC_BAD_REQUEST)
                 .body("success", equalTo(false))
                 .body("message", equalTo("Ingredient ids must be provided"));
     }
@@ -89,6 +90,6 @@ public class OrderTests extends BaseTest {
         order = new Order(List.of("cat", "hello"));
         orderApi.makeOrder(order, accessToken)
                 .then()
-                .statusCode(500);
+                .statusCode(SC_INTERNAL_SERVER_ERROR);
     }
 }

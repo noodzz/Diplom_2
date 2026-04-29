@@ -2,6 +2,7 @@ import org.junit.After;
 import org.junit.Before;
 
 import static io.restassured.RestAssured.baseURI;
+import static org.apache.http.HttpStatus.SC_ACCEPTED;
 
 public class BaseTest {
 
@@ -22,7 +23,7 @@ public class BaseTest {
         if (accessToken != null) {
             deleteUserApi.deleteUser(accessToken)
                     .then()
-                    .statusCode(202);
+                    .statusCode(SC_ACCEPTED);
         }
     }
 }
